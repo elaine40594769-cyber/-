@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StatQuest－統計學闖關與學習成效分析平台</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<style>
+/* 全站配色與響應式版面 */
+:root{--navy:#172744;--purple:#e8e1fa;--cream:#faf8f2;--accent:#6552a5;--muted:#657086}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--navy);font:16px/1.65 system-ui,sans-serif}button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 20px}button:focus-visible{outline:3px solid #9878e5;outline-offset:3px}button:disabled{opacity:.45;cursor:not-allowed}header{background:var(--navy);color:white;padding:20px max(5vw,16px)}.brand{font-size:25px;font-weight:850;letter-spacing:1px}.subtitle{font-size:13px;color:#d9d4ef}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}nav button{background:transparent;color:#e9e5f5;padding:8px 12px;font-size:14px}nav button.active{background:var(--purple);color:var(--navy)}main{max-width:1100px;margin:auto;padding:28px 18px 50px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,5vw,46px);line-height:1.25}h2{line-height:1.35}.hero{background:var(--navy);color:white;border-radius:24px;padding:clamp(24px,5vw,52px);display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:center}.hero p{color:#ded9ee}.hero-art{background:#263957;border-radius:20px;padding:20px}.bars{height:120px;display:flex;gap:12px;align-items:end;justify-content:center}.bars span{width:20%;background:#c8b9f0;border-radius:8px 8px 0 0}.eyebrow{font-size:12px;letter-spacing:2px;font-weight:bold;color:var(--accent)}.hero .eyebrow{color:#d2c3ff}.primary{background:var(--accent);color:white;font-weight:bold}.hero .primary{background:var(--purple);color:var(--navy)}.secondary{background:var(--purple);color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:20px 0}.card{background:white;border:1px solid #e7e3ed;border-radius:18px;padding:24px;box-shadow:0 4px 18px #17274408}.metric{font-size:32px;font-weight:800;line-height:1.3}.muted{color:var(--muted);font-size:14px}.tag{display:inline-block;background:var(--purple);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:bold}.section-title{margin-top:32px}.track{height:12px;background:#e9e4f1;border-radius:20px;overflow:hidden;margin:12px 0 24px}.fill{height:100%;background:var(--accent);width:0}.quiz-wrap{max-width:780px;margin:auto}.option{display:block;text-align:left;width:100%;background:#f7f6fb;border:2px solid #e8e4ef;margin:10px 0;color:var(--navy)}.option.selected{border-color:var(--accent);background:var(--purple)}.option.correct{border-color:#268064;background:#e6f5ed}.option.wrong{border-color:#b94b59;background:#fcebed}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.feedback{padding:18px;background:#f2eefb;border-radius:12px;margin-top:20px}.chart-wrap{max-width:360px;height:300px;margin:20px auto}.review{border-top:1px solid #e8e4ef;padding:16px 0}.good{color:#217452}.bad{color:#a63e50}footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}[hidden]{display:none!important}@media(max-width:600px){.hero{grid-template-columns:1fr}.hero-art{display:none}.card{padding:18px}nav button{font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:1fr}.metric{font-size:26px}}
+table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #ddd;padding:8px;text-align:center}th{background:var(--purple)}.level-card{border-bottom:1px solid #e7e3ed;padding:16px 0}.level-card:last-child{border:0}.table-scroll{overflow:auto}.option:disabled{opacity:1}/* 知識庫：沿用全站配色，公式採 Unicode，無需外部數學引擎 */
+.lib-controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.lib-controls input,.lib-controls select{font:inherit;min-width:0;flex:1 1 220px;padding:12px;border:1px solid #ccc;border-radius:12px;background:white;color:var(--navy)}.knowledge{border:1px solid #ded8ed;border-radius:14px;margin:12px 0;padding:14px;background:white}.knowledge summary{cursor:pointer;font-weight:bold}.knowledge p{margin:12px 0}.formula{background:var(--purple);padding:14px;border-radius:10px;overflow-wrap:anywhere;font-size:1.1rem}.flash{width:100%;min-height:150px;background:var(--purple);color:var(--navy);font-size:1.3rem;font-weight:bold;white-space:pre-line}.knowledge .secondary{margin-top:8px}.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}.lab-stat{background:#f1edf9;border-radius:12px;padding:12px;overflow-wrap:anywhere}.lab-stat h3{margin:8px 0}.lab-plot{height:300px;min-width:0}.lab-grid .lab-plot{height:320px}#lab details{padding:12px;border-bottom:1px solid #ddd}#lab summary{cursor:pointer;font-weight:bold}#lab label{display:inline-block;margin:6px} 
+/* V6 響應式及深色模式 */
+main,section,.card,.lab-grid>*{min-width:0;overflow-wrap:anywhere}canvas{max-width:100%}input,select,textarea,button{max-width:100%} .table-scroll{max-width:100%} .actions button{min-height:44px} nav button{min-height:44px} .card+.card{margin-top:16px} @media(max-width:480px){main{padding:16px 10px}.grid{grid-template-columns:1fr}.card{padding:14px}nav button{font-size:14px}.lab-plot{height:260px}}
+html[data-theme=dark]{color-scheme:dark;--cream:#111827;--navy:#e8e9f5;--purple:#383052;--accent:#9b87df;--muted:#b9c1d4}html[data-theme=dark] header,html[data-theme=dark] .hero{background:#172744}html[data-theme=dark] .card,html[data-theme=dark] .knowledge,html[data-theme=dark] .lib-controls input,html[data-theme=dark] .lib-controls select{background:#202b40;border-color:#46516a}html[data-theme=dark] .option,html[data-theme=dark] .lab-stat,html[data-theme=dark] .feedback{background:#303b53;color:#f0efff;border-color:#59647c}html[data-theme=dark] .option.selected{border-color:#c8b9f0}html[data-theme=dark] .option.correct{background:#20533f}html[data-theme=dark] .option.wrong{background:#713745}html[data-theme=dark] .good{color:#86e1b6}html[data-theme=dark] .bad{color:#ffb4bd}html[data-theme=dark] .primary{color:#111827}html[data-theme=dark] .hero .primary{color:white}
+</style><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><style>#about .card{overflow-wrap:anywhere}#about li{margin:.5em 0}#about code{white-space:normal}#about .formula{overflow-x:auto}#dependencyStatus{font-size:.85rem}</style></head><body><header><div class="brand">◈ StatQuest</div><div class="subtitle">統計學闖關與學習成效分析平台</div><nav aria-label="主要導覽"><button data-page="home" class="active">首頁 Home</button><button data-page="library">統計知識庫</button><button data-page="quiz">闖關測驗</button><button data-page="lab">統計實驗室</button><button data-page="dashboard">學習成效分析</button><button data-page="mistakes">錯題複習</button><button data-page="about">關於本專題 About</button><button id="themeToggle" type="button">深色模式</button></nav></header><main>
+<section id="home"><div class="hero"><div><div class="eyebrow">LEARN · PLAY · ANALYZE</div><h1>讓統計學，<br>成為一場冒險。</h1><p>從英文統計名詞到數據分析，透過闖關練習掌握統計學，讓每一次答題成為看得見的學習成果。</p><button class="primary" id="start">開始第一關 →</button></div><div class="hero-art" aria-hidden="true"><div class="bars"><span style="height:30%"></span><span style="height:55%"></span><span style="height:45%"></span><span style="height:90%"></span></div><p style="margin:12px 0 0;text-align:center">DATA → INSIGHT</p></div></div><h2 class="section-title">我的學習進度</h2><div class="grid"><div class="card"><div class="muted">完成測驗次數</div><div class="metric" id="attempts">0</div></div><div class="card"><div class="muted">累計答題數</div><div class="metric" id="totalAnswered">0</div></div><div class="card"><div class="muted">最近正確率</div><div class="metric" id="lastAccuracy">—</div></div></div><div class="card"><b>五大關卡 · 闖關進度</b><div class="track" role="progressbar" aria-label="第一關進度" aria-valuemin="0" aria-valuemax="100" id="homeTrack"><div class="fill" id="homeFill"></div></div><span id="homeProgress" class="muted"></span></div><div class="card"><h2>關卡紀錄與成就</h2><div id="achievements"></div><div id="bestScores"></div></div><h2 class="section-title">探索學習模組</h2><div class="grid modules" id="modules"></div></section>
+<section id="library" hidden><div class="card"><span class="eyebrow">STATISTICS LIBRARY</span><h2>統計知識庫</h2><p>搜尋中英文名詞、學習公式，再進入對應關卡。</p><div class="lib-controls"><input id="libSearch" placeholder="搜尋 mean、平均數、公式…" aria-label="搜尋知識庫"><select id="libFilter" aria-label="主題篩選"></select></div><p id="libCount" aria-live="polite"></p><div id="libCards"></div></div><div class="card"><h2>英文單字翻卡</h2><p id="flashCount"></p><button id="flashCard" class="flash" aria-label="翻轉單字卡"></button><div class="lib-controls"><button class="secondary" id="flashPrev">上一張</button><button class="secondary" id="flashNext">下一張</button></div></div><div class="card"><h2>容易混淆的概念</h2><div class="table-scroll"><table><tr><th>概念</th><th>差異</th></tr><tr><td>母體 / 樣本</td><td>N、μ、σ / n、x̄、s</td></tr><tr><td>變異數 / 標準差</td><td>平方單位 / 原單位</td></tr><tr><td>長條圖 / 直方圖</td><td>類別 / 數值區間</td></tr><tr><td>平均數 / 中位數</td><td>受極端值影響較大 / 較穩健</td></tr><tr><td>互斥 / 獨立</td><td>不能同時發生 / 機率不互相影響</td></tr><tr><td>相關 / 因果</td><td>共同變動不證明因果</td></tr></table></div></div></section>
+<section id="quiz" hidden class="quiz-wrap"><div id="levelMenu" class="card"></div><div id="quizBody" class="card" hidden><div class="eyebrow" id="levelTitle"></div><h2 id="quizTitle"></h2><button class="secondary" id="backLevels">返回關卡</button><button class="secondary" id="toggleZh">顯示中文翻譯</button><div id="progressText"></div><div class="track" id="quizTrack" role="progressbar" aria-label="測驗進度" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="quizFill"></div></div><h3 id="question"></h3><p id="translation" class="muted"></p><div id="questionTable"></div><div id="options"></div><div id="feedback" class="feedback" role="status" hidden></div><div class="actions"><button id="submit" class="primary" disabled>確認答案</button><button id="next" class="primary" hidden>下一題</button></div></div><div id="result" hidden><div class="card"><div class="eyebrow">LEVEL COMPLETE</div><h2>闖關完成！</h2><div class="grid" id="metrics"></div><h3>答題結果比例</h3><div class="chart-wrap" id="chartWrap"><canvas id="pie" role="img" aria-label="答對與答錯比例"></canvas></div><p id="chartNotice" class="muted" role="status"></p><p id="analysis"></p><div class="actions"><button id="retry" class="primary">重新挑戰</button><button id="resultLevels" class="secondary">返回關卡</button><button class="secondary" data-go="home">返回首頁</button></div></div><div class="card section-title"><h2>逐題複習</h2><div id="review"></div></div></div></section>
+<section id="lab" hidden><div class="card"><span class="eyebrow">STATISTICS LAB</span><h2>互動式統計實驗室</h2><p>輸入單欄數值，即時探索描述統計。</p><div class="lib-controls" id="labExamples"></div><label for="labData">資料（逗號或換行分隔）</label><textarea id="labData" rows="5" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;font:inherit" placeholder="例如 10, 20, 30"></textarea><p id="labSource"></p><div class="lib-controls"><select id="labMode"><option value="sample">樣本 Sample</option><option value="population">母體 Population</option></select><input id="labUnit" placeholder="數值單位（例如 元）" value="單位"><label><input type="checkbox" id="labRatio">確認為比例尺度（有絕對零點）</label><label><input type="checkbox" id="labTime">資料具有時間順序</label></div><button id="labCalc">重新計算</button> <button class="secondary" id="labClear">清除資料</button><p id="labError" role="status"></p></div><div id="labOutput" hidden><div class="card"><h2>統計結果</h2><div id="labStats" class="lab-grid"></div><p>四分位數：R-7 線性插值法，位置 h = 1 + (n−1)p。盒鬚圖使用 1.5 IQR 界限。</p><p id="labAnalysis"></p></div><div class="card"><h2>統計圖表</h2><p id="labChartNotice"></p><div class="lab-grid" id="labCharts"></div></div><div class="card"><h2>公式與計算過程</h2><div id="labSteps"></div></div></div><div class="card"><h2>極端值實驗 Outlier Experiment</h2><p>教學用模擬資料：10、12、14、16，以及可調整的最大值。</p><label>最大值：<output id="labExtremeValue">18</output></label><input id="labExtreme" type="range" min="18" max="200" value="18" style="width:100%"><p id="labExtremeStats"></p><div class="lab-plot"><canvas id="labExtremeChart"></canvas></div><button id="labUseExtreme">載入至主實驗室</button></div><div class="card"><h2>離散程度比較 Variation Experiment</h2><p>教學用模擬資料 A：8、9、10、11、12；B：2、6、10、14、18。</p><p id="labCompareStats"></p><div class="lab-plot"><canvas id="labCompareChart"></canvas></div><button id="labUseA">載入 A</button> <button id="labUseB">載入 B</button></div></section>
+<section id="dashboard" hidden><div class="card"><span class="tag">V7.0 · Learning Dashboard</span><h2>個人學習成效分析</h2><p>依實際答題紀錄分析學習表現。</p><div class="lib-controls"><select id="dashMode" aria-label="資料來源"><option value="real">真實紀錄</option><option value="demo">教學模擬紀錄</option></select><button class="secondary" id="dashDemo">載入模擬紀錄</button><button class="secondary" id="dashExport">匯出 CSV</button><button class="secondary" id="dashClear">清除目前紀錄</button></div><p id="dashSource" class="formula"></p><p id="dashStorage" role="alert"></p><p id="dashCoverage"></p><div id="dashMetrics" class="lab-grid"></div><p>提醒：測驗次數過少、題目難度不同或重複練習時，不能單憑成績趨勢判斷學習成效。計時包含思考及離開頁面的時間。</p></div><div id="dashPlots"></div><div class="card"><h2>個人化複習建議</h2><p>門檻為本站自訂規則，非正式教育評量標準。</p><div id="dashAdvice"></div></div><div class="card"><h2>歷次答題明細</h2><div id="dashRecords"></div></div></section><section id="mistakes" hidden><div class="card"><h2>錯題複習 Wrong Answers</h2><p>收錄真實作答錯題，包含未完成測驗；重新練習不計入正式成績。</p><div class="lib-controls"><select id="mistakeFilter" aria-label="單元篩選"></select><button id="mistakePractice" class="primary">重新測驗未掌握錯題</button></div><p id="mistakeNotice" role="status"></p><div id="mistakeList"></div></div></section><section id="about" hidden><div class="card"><span class="eyebrow">ABOUT · FINAL PROJECT</span><h2>StatQuest－統計學闖關與學習成效分析平台</h2><p>Interactive Statistics Learning and Performance Analytics Platform · V7.0</p><h3>設計動機與目的</h3><p>英文統計名詞、公式及圖表判讀容易混淆，因此以闖關、即時解析與資料實驗降低學習門檻，並利用實際答題紀錄提供描述統計與複習建議。</p><h3>使用工具</h3><p>HTML、CSS、JavaScript、Chart.js 4.4.9、MathJax 3.2.2、LocalStorage、AI 輔助編寫與除錯；GitHub Pages 為預定發布平台。</p><h3>統計學應用</h3><div class="formula">樣本平均數：\(\bar{x}=\frac{\sum x_i}{n}\)<br>樣本變異數：\(s^2=\frac{\sum(x_i-\bar{x})^2}{n-1}\)<br>母體變異數：\(\sigma^2=\frac{\sum(x_i-\mu)^2}{N}\)</div><p>公式亦可用純文字閱讀：平均數＝總和／個數；樣本變異數＝離均差平方和／(n−1)；母體變異數＝離均差平方和／N。四分位數採 R-7 線性插值。長條圖比較數值，直方圖呈現分布，盒鬚圖呈現四分位數及潛在離群值，折線圖呈現時間順序，圓餅圖呈現組成比例。</p><h3>資料來源</h3><ul><li>課堂講義：統計學課程主題為學習範圍；未逐頁核對講義，無特定頁碼引用。</li><li>AI 輔助編寫：50 道題庫、中文解析與知識卡為教學內容，非官方考題。</li><li>實際答題紀錄：使用者完成測驗後由程式記錄，僅存於目前瀏覽器。</li><li>教學用模擬資料：實驗室範例及儀表板示範紀錄，與真實紀錄分開，不代表真實調查。</li></ul><h3>網站操作</h3><ol><li>首頁查看進度，知識庫搜尋名詞與翻卡。</li><li>闖關每次抽五題，正式挑戰達 80% 解鎖下一關。</li><li>實驗室輸入數字，切換樣本／母體並觀察圖表。</li><li>學習成效分析選擇真實或模擬紀錄，可匯出 CSV。</li><li>錯題複習可重新作答並標示已掌握；不計入正式成績。</li></ol><h3>研究限制與未來改善</h3><p>題庫規模有限，相關性尚無專屬測驗；不同難度及少量紀錄不能證明學習進步。LocalStorage 不跨裝置同步，清除瀏覽器資料可能遺失紀錄。外部圖表及數學排版需要網路。未來可增加題庫、教師審閱、無障礙及跨裝置測試。</p><p id="dependencyStatus" role="status"></p></div></section></main><footer>StatQuest · 大學統計學期末專題 · V7.0</footer>
+<script>
+
+'use strict';
+// 題庫以關卡分組，原始正確答案索引為0；洗牌後重新定位。
+const bank=[
+  [
+    {
+      "en": "What is a population?",
+      "zh": "何謂母體？",
+      "options": [
+        "All units of interest（所有研究對象）",
+        "A subset（子集合）",
+        "A statistic（統計量）",
+        "A graph（圖表）"
+      ],
+      "answer": 0,
+      "explain": "母體是研究欲探討的全部對象；樣本只是其中一部分。",
+      "table": null
+    },
+    {
+      "en": "Which is a sample of university students?",
+      "zh": "何者為大學生母體的樣本？",
+      "options": [
+        "50 selected students（選出的50人）",
+        "All university students（全體大學生）",
+        "All teachers（全體教師）",
+        "The mean age（平均年齡）"
+      ],
+      "answer": 0,
+      "explain": "樣本是從目標母體選出的部分觀察對象。",
+      "table": null
+    },
+    {
+      "en": "Which variable is qualitative?",
+      "zh": "何者為質性變數？",
+      "options": [
+        "Blood type（血型）",
+        "Height（身高）",
+        "Weight（體重）",
+        "Age（年齡）"
+      ],
+      "answer": 0,
+      "explain": "血型為類別而非數量。",
+      "table": null
+    },
+    {
+      "en": "Which variable is discrete?",
+      "zh": "何者為離散變數？",
+      "options": [
+        "Number of orders（訂單數）",
+        "Temperature（溫度）",
+        "Time（時間）",
+        "Height（身高）"
+      ],
+      "answer": 0,
+      "explain": "訂單數只能取非負整數，屬離散數值。",
+      "table": null
+    },
+    {
+      "en": "Which variable is continuous?",
+      "zh": "何者為連續變數？",
+      "options": [
+        "Weight（重量）",
+        "Number of cars（車數）",
+        "Number of children（子女數）",
+        "Number of stores（店數）"
+      ],
+      "answer": 0,
+      "explain": "重量在一定範圍內可取任意實數。",
+      "table": null
+    },
+    {
+      "en": "What scale is used for blood type?",
+      "zh": "血型使用何種衡量尺度？",
+      "options": [
+        "Nominal（名目）",
+        "Ordinal（順序）",
+        "Interval（區間）",
+        "Ratio（比率）"
+      ],
+      "answer": 0,
+      "explain": "血型只有分類，沒有自然排序。",
+      "table": null
+    },
+    {
+      "en": "What scale is used for satisfaction levels from poor to excellent?",
+      "zh": "從差到優的滿意度屬何種尺度？",
+      "options": [
+        "Ordinal（順序）",
+        "Nominal（名目）",
+        "Interval（區間）",
+        "Ratio（比率）"
+      ],
+      "answer": 0,
+      "explain": "滿意度可排序，但相鄰等級差距未必相等。",
+      "table": null
+    },
+    {
+      "en": "What scale is Celsius temperature?",
+      "zh": "攝氏溫度屬何種尺度？",
+      "options": [
+        "Interval（區間）",
+        "Ratio（比率）",
+        "Nominal（名目）",
+        "Ordinal（順序）"
+      ],
+      "answer": 0,
+      "explain": "攝氏溫度差距有意義，但零度不代表沒有溫度。",
+      "table": null
+    },
+    {
+      "en": "What scale is monthly spending in dollars?",
+      "zh": "每月支出金額屬何種尺度？",
+      "options": [
+        "Ratio（比率）",
+        "Interval（區間）",
+        "Ordinal（順序）",
+        "Nominal（名目）"
+      ],
+      "answer": 0,
+      "explain": "零元代表沒有支出，且倍數比較有意義。",
+      "table": null
+    },
+    {
+      "en": "A sample mean is called a what?",
+      "zh": "樣本平均數稱為什麼？",
+      "options": [
+        "Statistic（統計量）",
+        "Parameter（母體參數）",
+        "Population（母體）",
+        "Category（類別）"
+      ],
+      "answer": 0,
+      "explain": "由樣本計算的量稱統計量，母體的對應量稱參數。",
+      "table": null
+    }
+  ],
+  [
+    {
+      "en": "Which graph shows grouped continuous data?",
+      "zh": "何種圖表呈現分組連續資料？",
+      "options": [
+        "Histogram（直方圖）",
+        "Pie chart（圓餅圖）",
+        "Bar chart of brands（品牌長條圖）",
+        "Line chart（折線圖）"
+      ],
+      "answer": 0,
+      "explain": "直方圖使用相鄰數值區間呈現分布。",
+      "table": null
+    },
+    {
+      "en": "What is the relative frequency of tea?",
+      "zh": "茶的相對次數是多少？",
+      "options": [
+        "25%",
+        "10%",
+        "40%",
+        "75%"
+      ],
+      "answer": 0,
+      "explain": "總數40，茶10，10÷40＝25%。",
+      "table": [
+        [
+          "Drink 飲料",
+          "Frequency 次數"
+        ],
+        [
+          "Tea",
+          10
+        ],
+        [
+          "Coffee",
+          20
+        ],
+        [
+          "Juice",
+          10
+        ]
+      ]
+    },
+    {
+      "en": "Which category has the highest frequency?",
+      "zh": "哪個類別次數最高？",
+      "options": [
+        "B",
+        "A",
+        "C",
+        "D"
+      ],
+      "answer": 0,
+      "explain": "B 的次數為18，高於其他類別。",
+      "table": [
+        [
+          "Category",
+          "Frequency"
+        ],
+        [
+          "A",
+          8
+        ],
+        [
+          "B",
+          18
+        ],
+        [
+          "C",
+          12
+        ],
+        [
+          "D",
+          5
+        ]
+      ]
+    },
+    {
+      "en": "Which graph best shows monthly sales trends?",
+      "zh": "何種圖表最適合呈現每月銷售趨勢？",
+      "options": [
+        "Line chart（折線圖）",
+        "Pie chart（圓餅圖）",
+        "Box plot（盒鬚圖）",
+        "Histogram（直方圖）"
+      ],
+      "answer": 0,
+      "explain": "折線圖依時間順序連接數值，適合觀察趨勢。",
+      "table": null
+    },
+    {
+      "en": "What is the pie slice angle for category A?",
+      "zh": "A 類別圓餅圖的扇形角度？",
+      "options": [
+        "90°",
+        "45°",
+        "120°",
+        "180°"
+      ],
+      "answer": 0,
+      "explain": "A 占25/100，乘360°得90°。",
+      "table": [
+        [
+          "Category",
+          "Count"
+        ],
+        [
+          "A",
+          25
+        ],
+        [
+          "B",
+          50
+        ],
+        [
+          "C",
+          25
+        ]
+      ]
+    },
+    {
+      "en": "Which interval has the highest frequency?",
+      "zh": "哪個區間次數最高？",
+      "options": [
+        "10–<20",
+        "0–<10",
+        "20–<30",
+        "30–<40"
+      ],
+      "answer": 0,
+      "explain": "10至未滿20的次數為12，是最大值。",
+      "table": [
+        [
+          "Interval",
+          "Frequency"
+        ],
+        [
+          "0–<10",
+          4
+        ],
+        [
+          "10–<20",
+          12
+        ],
+        [
+          "20–<30",
+          8
+        ],
+        [
+          "30–<40",
+          3
+        ]
+      ]
+    },
+    {
+      "en": "What is the cumulative frequency through score 2?",
+      "zh": "分數2及以下的累積次數？",
+      "options": [
+        "9",
+        "5",
+        "4",
+        "15"
+      ],
+      "answer": 0,
+      "explain": "累積次數＝4＋5＝9。",
+      "table": [
+        [
+          "Score",
+          "Frequency"
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          6
+        ]
+      ]
+    },
+    {
+      "en": "What is the IQR of the box plot summarized below?",
+      "zh": "下列盒鬚圖摘要的四分位距？",
+      "options": [
+        "12",
+        "20",
+        "8",
+        "24"
+      ],
+      "answer": 0,
+      "explain": "IQR＝Q3−Q1＝20−8＝12。",
+      "table": [
+        [
+          "Minimum",
+          "Q1",
+          "Median",
+          "Q3",
+          "Maximum"
+        ],
+        [
+          2,
+          8,
+          14,
+          20,
+          26
+        ]
+      ]
+    },
+    {
+      "en": "Which graph compares counts across brands?",
+      "zh": "比較各品牌次數最適合何種圖？",
+      "options": [
+        "Bar chart（長條圖）",
+        "Histogram（直方圖）",
+        "Box plot（盒鬚圖）",
+        "Scatter plot（散布圖）"
+      ],
+      "answer": 0,
+      "explain": "品牌是類別資料，長條圖適合比較各類別次數。",
+      "table": null
+    },
+    {
+      "en": "How much did sales increase from January to March?",
+      "zh": "一月至三月銷售增加多少？",
+      "options": [
+        "30",
+        "20",
+        "10",
+        "130"
+      ],
+      "answer": 0,
+      "explain": "130−100＝30。",
+      "table": [
+        [
+          "Month",
+          "Sales"
+        ],
+        [
+          "Jan",
+          100
+        ],
+        [
+          "Feb",
+          120
+        ],
+        [
+          "Mar",
+          130
+        ]
+      ]
+    }
+  ],
+  [
+    {
+      "en": "What is the mean of 2, 4, 6, 8, 10?",
+      "zh": "算術平均數？",
+      "options": [
+        "6",
+        "4",
+        "5",
+        "8"
+      ],
+      "answer": 0,
+      "explain": "總和30除以5得6。",
+      "table": null
+    },
+    {
+      "en": "What is the median of 2, 4, 8, 10?",
+      "zh": "中位數？",
+      "options": [
+        "6",
+        "4",
+        "8",
+        "5"
+      ],
+      "answer": 0,
+      "explain": "偶數筆資料取中間兩值平均：(4＋8)÷2＝6。",
+      "table": null
+    },
+    {
+      "en": "What is the mode of 1, 2, 2, 3, 4?",
+      "zh": "眾數？",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "explain": "2 出現兩次，次數最多。",
+      "table": null
+    },
+    {
+      "en": "What is the range of 3, 7, 12?",
+      "zh": "全距？",
+      "options": [
+        "9",
+        "12",
+        "7",
+        "5"
+      ],
+      "answer": 0,
+      "explain": "最大值減最小值＝12−3＝9。",
+      "table": null
+    },
+    {
+      "en": "Using the median of each half, what is Q1 of 2, 4, 6, 8, 10, 12?",
+      "zh": "使用上下半部中位數法，第一四分位數？",
+      "options": [
+        "4",
+        "6",
+        "2",
+        "8"
+      ],
+      "answer": 0,
+      "explain": "下半部為2、4、6，中位數為4。",
+      "table": null
+    },
+    {
+      "en": "What is the population variance of 2, 4, 6?",
+      "zh": "母體變異數？",
+      "options": [
+        "8/3",
+        "4",
+        "2",
+        "8"
+      ],
+      "answer": 0,
+      "explain": "平均4，平方離差和4＋0＋4＝8，母體除以3得8/3。",
+      "table": null
+    },
+    {
+      "en": "What is the sample variance of 2, 4, 6?",
+      "zh": "樣本變異數？",
+      "options": [
+        "4",
+        "8/3",
+        "2",
+        "8"
+      ],
+      "answer": 0,
+      "explain": "平方離差和8，樣本變異數除以n−1＝2，得4。",
+      "table": null
+    },
+    {
+      "en": "If variance is 25, what is standard deviation?",
+      "zh": "變異數25，標準差？",
+      "options": [
+        "5",
+        "25",
+        "625",
+        "12.5"
+      ],
+      "answer": 0,
+      "explain": "標準差是變異數的正平方根，√25＝5。",
+      "table": null
+    },
+    {
+      "en": "Mean = 50 and SD = 10. What is CV?",
+      "zh": "平均50、標準差10，變異係數？",
+      "options": [
+        "20%",
+        "5%",
+        "50%",
+        "10%"
+      ],
+      "answer": 0,
+      "explain": "CV＝10÷50×100%＝20%。",
+      "table": null
+    },
+    {
+      "en": "Which measure is generally resistant to extreme values?",
+      "zh": "何種集中量數較不受極端值影響？",
+      "options": [
+        "Median（中位數）",
+        "Mean（平均數）",
+        "Range（全距）",
+        "Standard deviation（標準差）"
+      ],
+      "answer": 0,
+      "explain": "中位數依排序位置決定，通常較不受極端值影響。",
+      "table": null
+    }
+  ],
+  [
+    {
+      "en": "What is P(heads) for a fair coin?",
+      "zh": "公平硬幣正面機率？",
+      "options": [
+        "1/2",
+        "1/4",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explain": "兩種等可能結果中有一種正面。",
+      "table": null
+    },
+    {
+      "en": "What is P(rolling an even number) on a fair die?",
+      "zh": "公平骰子擲出偶數的機率？",
+      "options": [
+        "1/2",
+        "1/3",
+        "1/6",
+        "2/3"
+      ],
+      "answer": 0,
+      "explain": "偶數2、4、6共3種，3÷6＝1/2。",
+      "table": null
+    },
+    {
+      "en": "If P(A)=0.3, what is P(A complement)?",
+      "zh": "A 的補集機率？",
+      "options": [
+        "0.7",
+        "0.3",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explain": "補集機率＝1−0.3＝0.7。",
+      "table": null
+    },
+    {
+      "en": "P(A)=0.4, P(B)=0.5, P(A∩B)=0.2. Find P(A∪B).",
+      "zh": "求聯集機率。",
+      "options": [
+        "0.7",
+        "0.9",
+        "0.2",
+        "0.1"
+      ],
+      "answer": 0,
+      "explain": "聯集＝0.4＋0.5−0.2＝0.7。",
+      "table": null
+    },
+    {
+      "en": "If A and B are mutually exclusive, what is P(A∩B)?",
+      "zh": "互斥事件的交集機率？",
+      "options": [
+        "0",
+        "1",
+        "0.5",
+        "Cannot tell（未知）"
+      ],
+      "answer": 0,
+      "explain": "互斥事件不能同時發生，交集為空集合。",
+      "table": null
+    },
+    {
+      "en": "P(A∩B)=0.12 and P(B)=0.4. Find P(A|B).",
+      "zh": "求條件機率 P(A｜B)。",
+      "options": [
+        "0.3",
+        "0.48",
+        "0.12",
+        "0.4"
+      ],
+      "answer": 0,
+      "explain": "條件機率＝0.12÷0.4＝0.3。",
+      "table": null
+    },
+    {
+      "en": "Independent A and B have probabilities 0.5 and 0.4. Find P(A∩B).",
+      "zh": "獨立事件交集機率？",
+      "options": [
+        "0.2",
+        "0.9",
+        "0.1",
+        "0.4"
+      ],
+      "answer": 0,
+      "explain": "獨立事件交集＝0.5×0.4＝0.2。",
+      "table": null
+    },
+    {
+      "en": "Which equation defines independence?",
+      "zh": "何者為獨立事件判定式？",
+      "options": [
+        "P(A∩B)=P(A)×P(B)",
+        "P(A∩B)=0",
+        "P(A)=P(B)",
+        "P(A∪B)=1"
+      ],
+      "answer": 0,
+      "explain": "獨立事件的聯合機率等於各自機率的乘積。",
+      "table": null
+    },
+    {
+      "en": "Two independent fair coin tosses: probability of two heads?",
+      "zh": "兩次獨立公平擲幣皆正面的機率？",
+      "options": [
+        "1/4",
+        "1/2",
+        "3/4",
+        "1"
+      ],
+      "answer": 0,
+      "explain": "1/2×1/2＝1/4。",
+      "table": null
+    },
+    {
+      "en": "Among online buyers, what proportion returned items?",
+      "zh": "網購者中退貨的比例？",
+      "options": [
+        "20%",
+        "10%",
+        "40%",
+        "50%"
+      ],
+      "answer": 0,
+      "explain": "網購者共50人，退貨10人，10÷50＝20%。",
+      "table": [
+        [
+          "Channel",
+          "Returned",
+          "Not returned"
+        ],
+        [
+          "Online",
+          10,
+          40
+        ],
+        [
+          "Store",
+          5,
+          45
+        ]
+      ]
+    }
+  ],
+  [
+    {
+      "en": "Which store has higher average sales?",
+      "zh": "哪間店平均銷售較高？",
+      "options": [
+        "Store B",
+        "Store A",
+        "Equal（相同）",
+        "Unknown（未知）"
+      ],
+      "answer": 0,
+      "explain": "A平均(10＋20＋30)/3＝20；B平均(20＋30＋40)/3＝30。",
+      "table": [
+        [
+          "Store",
+          "Day 1",
+          "Day 2",
+          "Day 3"
+        ],
+        [
+          "A",
+          10,
+          20,
+          30
+        ],
+        [
+          "B",
+          20,
+          30,
+          40
+        ]
+      ]
+    },
+    {
+      "en": "Which measure best summarizes salaries with a few extremely high values?",
+      "zh": "少數極高薪資時，何種集中量數較適合？",
+      "options": [
+        "Median（中位數）",
+        "Mean（平均數）",
+        "Range（全距）",
+        "Variance（變異數）"
+      ],
+      "answer": 0,
+      "explain": "中位數較不受極高薪資影響，較能描述典型薪資。",
+      "table": null
+    },
+    {
+      "en": "A store sells 80 items, 12 defective. What is the defect proportion?",
+      "zh": "80件商品中12件瑕疵，瑕疵比例？",
+      "options": [
+        "15%",
+        "12%",
+        "20%",
+        "80%"
+      ],
+      "answer": 0,
+      "explain": "12÷80＝0.15＝15%。",
+      "table": null
+    },
+    {
+      "en": "Which investment has lower relative variability?",
+      "zh": "哪個投資的相對變異較低？",
+      "options": [
+        "A",
+        "B",
+        "Equal（相同）",
+        "Unknown（未知）"
+      ],
+      "answer": 0,
+      "explain": "A的CV＝5/50＝10%；B＝12/60＝20%，A較低。",
+      "table": [
+        [
+          "Investment",
+          "Mean",
+          "SD"
+        ],
+        [
+          "A",
+          50,
+          5
+        ],
+        [
+          "B",
+          60,
+          12
+        ]
+      ]
+    },
+    {
+      "en": "What is the weighted mean price?",
+      "zh": "加權平均價格？",
+      "options": [
+        "30",
+        "25",
+        "40",
+        "20"
+      ],
+      "answer": 0,
+      "explain": "(20×2＋40×2＋30×6)÷10＝30。",
+      "table": [
+        [
+          "Price",
+          "Quantity"
+        ],
+        [
+          20,
+          2
+        ],
+        [
+          40,
+          2
+        ],
+        [
+          30,
+          6
+        ]
+      ]
+    },
+    {
+      "en": "What is the percentage increase in sales?",
+      "zh": "銷售成長百分比？",
+      "options": [
+        "25%",
+        "20%",
+        "50%",
+        "125%"
+      ],
+      "answer": 0,
+      "explain": "(125−100)÷100×100%＝25%。",
+      "table": [
+        [
+          "Period",
+          "Sales"
+        ],
+        [
+          "Before",
+          100
+        ],
+        [
+          "After",
+          125
+        ]
+      ]
+    },
+    {
+      "en": "What is the probability a randomly selected customer is satisfied?",
+      "zh": "隨機選一名顧客，滿意的機率？",
+      "options": [
+        "0.8",
+        "0.2",
+        "0.5",
+        "0.6"
+      ],
+      "answer": 0,
+      "explain": "滿意80人，總數100人，80÷100＝0.8。",
+      "table": [
+        [
+          "Response",
+          "Count"
+        ],
+        [
+          "Satisfied",
+          80
+        ],
+        [
+          "Not satisfied",
+          20
+        ]
+      ]
+    },
+    {
+      "en": "All five daily sales values are 100. What is their sample SD?",
+      "zh": "五天銷售均為100，樣本標準差？",
+      "options": [
+        "0",
+        "100",
+        "5",
+        "20"
+      ],
+      "answer": 0,
+      "explain": "每筆資料與平均數的差均為0，樣本變異數及標準差皆為0。",
+      "table": null
+    },
+    {
+      "en": "A survey uses only volunteers. What is a possible concern?",
+      "zh": "只調查自願參加者，可能有何問題？",
+      "options": [
+        "Selection bias（選擇偏誤）",
+        "Perfect randomness（完全隨機）",
+        "Zero variance（零變異）",
+        "Guaranteed accuracy（保證準確）"
+      ],
+      "answer": 0,
+      "explain": "自願參加者可能與未參加者不同，樣本未必代表母體。",
+      "table": null
+    },
+    {
+      "en": "Which product has the highest share of total sales?",
+      "zh": "哪項商品銷售占比最高？",
+      "options": [
+        "C",
+        "A",
+        "B",
+        "All equal（相同）"
+      ],
+      "answer": 0,
+      "explain": "總數100，C占50%，高於A的20%與B的30%。",
+      "table": [
+        [
+          "Product",
+          "Sales"
+        ],
+        [
+          "A",
+          20
+        ],
+        [
+          "B",
+          30
+        ],
+        [
+          "C",
+          50
+        ]
+      ]
+    }
+  ]
+];
+const names=['統計新手村','圖表探索島','公式研究所','機率迷宮','終極統計挑戰'];
+const english=['Basic Statistics','Data Visualization','Descriptive Statistics','Probability','Final Challenge'];
+const $=id=>document.getElementById(id);
+function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
+let history=load('statquest-v2',load('statquest-v1',[]));if(!Array.isArray(history))history=[];
+history=history.filter(r=>r&&Number.isInteger(r.total)&&r.total>0&&Number.isInteger(r.correct)&&r.correct>=0&&r.correct<=r.total);
+let unlocked=1;for(let l=1;l<5;l++){if(history.some(r=>r.level===l&&!r.practice&&r.correct/r.total>=.8))unlocked=l+1;else break;}
+let level=1,practice=false,questions=[],index=0,selected=null,answers=[],finished=false,chart=null,zh=false,started=0;
+// Fisher–Yates 隨機洗牌，不修改原題庫。
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeQuiz(l){return shuffle(bank[l-1]).slice(0,5).map(q=>{const opts=shuffle(q.options.map((text,i)=>({text,correct:i===q.answer})));return {...q,options:opts.map(o=>o.text),answer:opts.findIndex(o=>o.correct)}})}
+function accuracy(c,t){return t?Math.round(c/t*10000)/100:0}
+function score(){return answers.filter(a=>a.correct).length*20}
+function updateHome(){ $('attempts').textContent=history.length;$('totalAnswered').textContent=history.reduce((s,r)=>s+r.total,0);const last=history.at(-1);$('lastAccuracy').textContent=last?accuracy(last.correct,last.total)+'%':'—';const passed=names.filter((_,i)=>history.some(r=>r.level===i+1&&!r.practice&&r.correct/r.total>=.8)).length;$('homeFill').style.width=passed*20+'%';$('homeTrack').setAttribute('aria-valuenow',passed*20);$('homeProgress').textContent=`已通過 ${passed} / 5 關 · 已解鎖第 ${unlocked} 關`}
+function showPage(page){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==page);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));updateHome();if(page==='quiz'&&chart)chart.resize();if(page==='dashboard')renderDashboard();if(page==='mistakes')renderMistakes();if(page==='about'){dependencyStatus();if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([$('about')]).catch(()=>{});}window.scrollTo(0,0)}
+const modules=[['mistakes','↻ 錯題複習','重新練習與掌握標記','可開始'],['about','ⓘ 關於本專題','設計與資料來源','可開始'],['library','▤ 統計知識庫','公式與英文名詞','可開始'],['quiz','◆ 闖關測驗','五關共50題','可開始'],['lab','∑ 統計實驗室','輸入資料與計算','可開始'],['dashboard','▥ 學習成效分析','學習紀錄與圖表','可開始']];
+modules.forEach(([id,title,desc,status])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="tag">${status}</span><h3>${title}</h3><p class="muted">${desc}</p><button class="secondary" data-go="${id}">進入模組</button>`;$('modules').append(d)});
+document.querySelectorAll('nav button[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));$('start').onclick=()=>{showPage('quiz');menu()};
+function menu(){if(chart){chart.destroy();chart=null}$('levelMenu').hidden=false;$('quizBody').hidden=true;$('result').hidden=true;$('levelMenu').innerHTML='<h2>選擇關卡</h2><p>每關隨機5題，80%通過。自由練習不解鎖關卡。</p>';names.forEach((n,i)=>{const d=document.createElement('div');d.className='level-card';d.innerHTML=`<span class="tag">LEVEL ${i+1} · ${i+1<=unlocked?'已解鎖':'未解鎖'}</span><h3>${n} · ${english[i]}</h3><p class="muted">10題題庫 / 每次5題</p><div class="actions"><button class="primary" ${i+1>unlocked?'disabled':''}>正式挑戰</button><button class="secondary">自由練習</button></div>`;const [a,b]=d.querySelectorAll('button');a.onclick=()=>start(i+1,false);b.onclick=()=>start(i+1,true);$('levelMenu').append(d)});window.scrollTo(0,0)}
+function start(l,p){if(!p&&l>unlocked)return;if(chart){chart.destroy();chart=null}level=l;practice=p;questions=makeQuiz(l);index=0;answers=[];finished=false;$('levelMenu').hidden=true;$('result').hidden=true;$('quizBody').hidden=false;$('levelTitle').textContent=`LEVEL ${l} · ${english[l-1]}`;$('quizTitle').textContent=names[l-1]+(p?' · 自由練習':' · 正式挑戰');render();window.scrollTo(0,0)}
+// 題目資料表使用文字節點，避免將資料當成HTML執行。
+function renderTable(target,data){target.replaceChildren();if(!data)return;const wrap=document.createElement('div');wrap.className='table-scroll';const table=document.createElement('table');data.forEach((row,i)=>{const tr=table.insertRow();row.forEach(v=>{const cell=document.createElement(i?'td':'th');cell.textContent=v;tr.append(cell)})});wrap.append(table);target.append(wrap)}
+function translate(){ $('translation').hidden=!zh;$('toggleZh').textContent=zh?'隱藏中文翻譯':'顯示中文翻譯';document.querySelectorAll('#options button').forEach((b,i)=>{const t=questions[index].options[i];b.textContent=String.fromCharCode(65+i)+'. '+(zh?t:t.replace(/（[^）]*）/g,''))})}
+$('toggleZh').onclick=()=>{zh=!zh;translate()};
+function progress(){const p=answers.length*20;$('quizFill').style.width=p+'%';$('quizTrack').setAttribute('aria-valuenow',p);$('progressText').textContent=`第 ${index+1} / 5 題 · 已完成 ${answers.length} 題 · 分數 ${score()} / 100`}
+function render(){const q=questions[index];selected=null;$('question').textContent=q.en;$('translation').textContent=q.zh;renderTable($('questionTable'),q.table);$('options').replaceChildren();q.options.forEach((t,i)=>{const b=document.createElement('button');b.className='option';b.onclick=()=>{if(answers.length!==index)return;selected=i;document.querySelectorAll('#options button').forEach((x,j)=>x.classList.toggle('selected',j===i));$('submit').disabled=false};$('options').append(b)});translate();progress();$('feedback').hidden=true;$('submit').hidden=false;$('submit').disabled=true;$('next').hidden=true;started=performance.now()}
+// 每題只接受一次確認，計時從題目呈現至確認（含思考時間）。
+$('submit').onclick=()=>{if(finished||selected===null||answers.length!==index)return;const q=questions[index],correct=selected===q.answer;answers.push({selected,correct,seconds:Math.round((performance.now()-started)/100)/10});document.querySelectorAll('#options button').forEach((b,i)=>{b.disabled=true;b.classList.toggle('correct',i===q.answer);b.classList.toggle('wrong',i===selected&&!correct)});$('feedback').textContent=`${correct?'答對了！':'答錯了。'} 正確答案：${q.options[q.answer]}。${q.explain}（用時 ${answers.at(-1).seconds} 秒）`;if(!correct)recordMistake(q,q.options[selected]);$('feedback').hidden=false;$('submit').hidden=true;$('next').hidden=false;$('next').textContent=index===4?'查看測驗結果':'下一題 →';progress()};
+$('next').onclick=()=>{if(finished||answers.length!==index+1)return;if(index===4)finish();else{index++;render()}};
+function finish(){if(finished||answers.length!==5)return;finished=true;const correct=score()/20,wrong=5-correct,rate=correct*20;history.push({date:new Date().toISOString(),level,practice,total:5,correct,wrong,score:rate,accuracy:rate,answers:answers.map((a,i)=>({...a,question:questions[i].en,unit:questions[i].unit,kind:questions[i].kind,chosen:questions[i].options[a.selected],correctAnswer:questions[i].options[questions[i].answer]}))});if(!practice&&rate>=80&&level===unlocked)unlocked=Math.min(5,level+1);persistHistory();$('quizBody').hidden=true;$('result').hidden=false;$('metrics').replaceChildren();[['答對題數',correct],['答錯題數',wrong],['總分',rate+' / 100'],['正確率',rate+'%']].forEach(([label,value])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<div class="muted">${label}</div><div class="metric">${value}</div>`;$('metrics').append(d)});$('analysis').textContent=`答對 ${correct} 題（${rate}%），答錯 ${wrong} 題（${100-rate}%）。平均答題時間 ${(answers.reduce((s,a)=>s+a.seconds,0)/5).toFixed(1)} 秒。`+(practice?'自由練習不影響解鎖。':rate>=80?(level===5?'恭喜完成終極挑戰！':'通過！下一關已解鎖。'):'未達80%，請重新挑戰。');
+// 圓餅圖以實際答題數量計算，圖例與提示皆顯示百分比。
+if(chart)chart.destroy();chart=null;$('chartWrap').hidden=false;$('chartNotice').textContent='';if(typeof Chart!=='undefined'){chart=new Chart($('pie'),{type:'pie',data:{labels:[`答對 ${rate}%`,`答錯 ${100-rate}%`],datasets:[{data:[correct,wrong],backgroundColor:['#6552a5','#e6b6a6'],borderColor:'#fff',borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.label}：${c.raw} 題`}}}}})}else{$('chartWrap').hidden=true;$('chartNotice').textContent='Chart.js 未載入，請確認網路連線。實際計分仍有效。'}
+$('review').replaceChildren();questions.forEach((q,i)=>{const d=document.createElement('div');d.className='review';const a=answers[i];const h=document.createElement('h3');h.className=a.correct?'good':'bad';h.textContent=`${i+1}. ${a.correct?'✓ 答對':'✗ 答錯'} · ${a.seconds} 秒`;d.append(h);[q.en,q.zh].forEach(t=>{const p=document.createElement('p');p.textContent=t;d.append(p)});const t=document.createElement('div');renderTable(t,q.table);d.append(t);['你的答案：'+q.options[a.selected],'正確答案：'+q.options[q.answer],q.explain].forEach(t=>{const p=document.createElement('p');p.textContent=t;d.append(p)});$('review').append(d)});updateHome();window.scrollTo(0,0)}
+$('retry').onclick=()=>start(level,practice);$('backLevels').onclick=()=>{if(confirm('返回關卡將放棄本次未完成測驗，確定？'))menu()};$('resultLevels').onclick=menu;menu();updateHome();
+
+// 知識庫資料與互動：不修改原有測驗題庫及計分邏輯。
+const libraryTopics=['基礎統計觀念 Basic Statistics','資料整理與統計圖表 Data Organization and Visualization','集中趨勢 Central Tendency','離散程度 Variation','機率 Probability','相關性 Correlation'];
+const libraryData=[["0", "Population and Sample", "母體與樣本", "母體是研究對象的全體，樣本是從中選出的部分。", "population, sample, parameter, statistic", "N = 母體大小；n = 樣本大小", "N、n 為觀察值個數", "全校 5000 人，抽查 100 人：N = 5000，n = 100。", "抽查顧客滿意度", "樣本統計量不等於母體參數。"], ["0", "Variable and Data Types", "變數與資料類型", "類別變數描述類別，數量變數描述數值；數量變數可分離散與連續。", "categorical, numerical, discrete, continuous", "無通用計算公式", "離散值可數，連續值可在區間內變動", "商品種類是類別；購買件數是離散；重量是連續。", "分類銷售資料", "數字編碼的類別不一定是數量資料。"], ["0", "Levels of Measurement", "衡量尺度", "名目只分類，順序可排序，等距有相等間距，比率另有真正零點。", "nominal, ordinal, interval, ratio", "比率尺度可比較 x₁ / x₂", "x₁、x₂ 為同單位數值", "20 公斤 ÷ 10 公斤 = 2 倍；20°C 不是 10°C 的兩倍熱。", "滿意度排序與營收比較", "順序尺度的級距不一定相等。"], ["1", "Frequency Distribution", "次數分配", "將資料按類別或區間整理並計數。", "frequency, class, cumulative frequency", "Σfᵢ = n", "fᵢ 為第 i 類次數，n 為總數", "茶 10、咖啡 20、果汁 10：總數 = 10 + 20 + 10 = 40。", "整理商品銷售", "累積次數須有合理順序。"], ["1", "Relative Frequency", "相對次數", "某類別占全部資料的比例。", "relative frequency, proportion, percentage", "pᵢ = fᵢ / n；百分比 = pᵢ × 100%", "fᵢ 為類別次數，n 為總數", "茶 10 杯、共 40 杯：10 ÷ 40 = 0.25 = 25%。", "分析市占率", "分母是總次數，不是類別數。"], ["1", "Bar Chart and Pie Chart", "長條圖與圓餅圖", "長條圖比較類別大小；圓餅圖顯示整體組成。", "category, bar, sector, proportion", "扇形角度 = fᵢ / n × 360°", "fᵢ 為類別次數", "茶 10、總數 40：10 ÷ 40 × 360° = 90°。", "比較商品銷售占比", "長條圖通常由零起始；圓餅類別應互斥且涵蓋整體。"], ["1", "Histogram", "直方圖", "以相鄰區間呈現數量資料的分布。", "bin, frequency density, distribution", "次數密度 = fᵢ / wᵢ", "wᵢ 為組距", "區間 0–10 有 20 筆：密度 = 20 ÷ 10 = 2。", "觀察交貨時間分布", "組距不等時應以面積代表次數，而非直接比較高度。"], ["1", "Line Chart", "折線圖", "呈現有順序的資料，常用於時間趨勢。", "time series, trend, change", "變動率 = (新值 − 舊值) / 舊值 × 100%", "舊值須非零", "營收由 100 增至 120：20 ÷ 100 = 20%。", "追蹤月營收", "折線圖不適合無順序的類別。"], ["1", "Box Plot", "盒鬚圖", "用四分位數、中位數及鬚線呈現分布。", "quartile, median, whisker, outlier", "IQR = Q₃ − Q₁；界線 = Q₁ − 1.5IQR、Q₃ + 1.5IQR", "Q₁、Q₃ 為第一、第三四分位數", "Q₁=10，Q₃=20：IQR=10，界線為 −5、35。", "比較各店消費分布", "Tukey 盒鬚延伸至界線內最遠觀察值，不一定是界線本身。"], ["2", "Arithmetic Mean", "算術平均數", "所有數值相加後除以個數。", "mean, average, sum", "母體 μ = Σxᵢ / N；樣本 x̄ = Σxᵢ / n", "μ 為母體平均，x̄ 為樣本平均", "2、4、6：總和 12；12 ÷ 3 = 4。", "平均客單價", "容易受極端值影響。"], ["2", "Median", "中位數", "排序後位於中央的數值。", "median, ordered data, middle", "奇數：取排序後第 (n+1)/2 個值；偶數：取第 n/2 與第 (n/2+1) 個值的平均", "n 為樣本數；位置從 1 起算", "2、4、8、10：中央為 4、8；(4+8) ÷ 2 = 6。", "典型薪資", "必須先排序；奇數取第 (n+1)/2 個值。"], ["2", "Mode", "眾數", "出現次數最多的值或類別。", "mode, most frequent", "眾數 = 次數最大的值或類別", "f 為出現次數", "2、2、3、4：2 出現兩次，其餘一次，眾數為 2。", "最熱銷商品", "可能有多個眾數；全數同頻時通常稱無明顯眾數。"], ["3", "Range", "全距", "最大值與最小值之差。", "range, maximum, minimum", "R = max(x) − min(x)", "R 為全距", "2、4、9：9 − 2 = 7。", "比較價格跨度", "只使用兩個極端值。"], ["3", "Quartiles and IQR", "四分位數與四分位距", "四分位數將排序資料分成四部分。", "quartile, interquartile range", "IQR = Q₃ − Q₁", "Q₁、Q₃ 為第 25、75 百分位附近的分界", "採上下半部中位數法：1、2、3、4、5、6、7、8；Q₁=2.5，Q₃=6.5，IQR=4。", "比較薪資中間半數的差異", "不同教材的四分位數算法可能不同。"], ["3", "Variance", "變異數", "衡量數值偏離平均數的平方程度。", "variance, squared deviation", "母體 σ² = Σ(xᵢ−μ)² / N；樣本 s² = Σ(xᵢ−x̄)² / (n−1)", "σ² 為母體變異數，s² 為樣本變異數，n≥2", "2、4、6：平均 4；平方離差和 8；母體 8/3，樣本 8/2=4。", "比較製程穩定度", "樣本估計母體變異數時分母是 n−1；單位為原單位平方。"], ["3", "Standard Deviation", "標準差", "變異數的正平方根，衡量離散程度。", "standard deviation, spread", "母體 σ = √σ²；樣本 s = √s²", "σ、s 分別為母體與樣本標準差", "2、4、6：樣本變異數 4，s=√4=2；母體 σ=√(8/3)≈1.633。", "衡量每日銷售波動", "標準差與原資料同單位，不能為負。"], ["3", "Coefficient of Variation", "變異係數", "以平均數為基準衡量相對離散程度。", "coefficient of variation, relative variability", "母體 CV = σ/μ × 100%；樣本 CV = s/x̄ × 100%", "平均數應為正且不接近零，資料宜為比率尺度", "平均 50、標準差 5：5 ÷ 50 × 100%=10%。", "比較不同平均營收的波動", "平均數接近零時不宜使用。"], ["4", "Basic Probability", "基本機率", "事件發生的可能性，介於 0 與 1。", "event, outcome, sample space", "等可能結果：P(A)=有利結果數 / 全部結果數", "A 為事件", "公平骰子擲出偶數有 3 種，共 6 種：3/6=0.5。", "估計抽獎機會", "只有等可能結果才能直接以個數相除。"], ["4", "Union and Intersection", "聯集與交集", "聯集是至少一個事件發生，交集是兩者同時發生。", "union, intersection, addition rule", "P(A∪B)=P(A)+P(B)−P(A∩B)", "∪ 表示或，∩ 表示且", "P(A)=0.4，P(B)=0.3，交集=0.1；聯集=0.4+0.3−0.1=0.6。", "分析兩種促銷觸及率", "不能重複計入交集。"], ["4", "Conditional Probability", "條件機率", "已知另一事件發生時的機率。", "conditional, given, intersection", "P(A∣B)=P(A∩B)/P(B)，P(B)>0", "B 為已知條件", "40 位會員中 10 位購買：P(購買∣會員)=10/40=25%。", "會員轉換率", "P(A∣B) 通常不等於 P(B∣A)。"], ["4", "Independent Events", "獨立事件", "一事件發生不改變另一事件的機率。", "independent, multiplication rule", "P(A∩B)=P(A)P(B)", "A、B 為獨立事件", "兩次獨立公平擲幣皆正面：0.5×0.5=0.25。", "獨立抽樣風險", "互斥且機率皆正的事件不獨立。"], ["5", "Covariance", "共變異數", "衡量兩變數共同變動方向。", "covariance, paired data", "母體 Cov=Σ(xᵢ−μₓ)(yᵢ−μᵧ)/N；樣本 cov=Σ(xᵢ−x̄)(yᵢ−ȳ)/(n−1)", "x、y 為成對資料", "樣本 (1,2)、(2,4)、(3,6)：平均 2、4；乘積和 2+0+2=4；4/2=2。", "觀察廣告與銷售共同變動", "大小受單位影響。"], ["5", "Pearson Correlation", "皮爾森相關係數", "衡量兩數量變數的線性關係方向與強度。", "correlation, linear relationship, scatter plot", "r = Σ[(xᵢ−x̄)(yᵢ−ȳ)] / √[Σ(xᵢ−x̄)² × Σ(yᵢ−ȳ)²]；母體 ρ=Cov(X,Y)/(σₓσᵧ)", "r 為樣本相關，ρ 為母體相關；兩變數標準差須非零", " (1,2)、(2,4)、(3,6)：乘積和 4；平方和 2、8；r=4/√16=1。", "分析廣告費與營收的線性關係", "r 在 −1 到 1；零相關不代表沒有非線性關係，也不代表因果。"]];
+const libraryLevels=[1,2,3,3,4,5];
+let flashIndex=0,flashBack=false,visibleLibrary=[];
+$('libFilter').add(new Option('全部主題','all'));libraryTopics.forEach((t,i)=>$('libFilter').add(new Option(t,i)));
+function renderLibrary(){const q=$('libSearch').value.trim().toLowerCase();const f=$('libFilter').value;visibleLibrary=libraryData.filter(r=>(f==='all'||r[0]===f)&&r.join(' ').toLowerCase().includes(q));$('libCount').textContent=`找到 ${visibleLibrary.length} / ${libraryData.length} 個知識點`;$('libCards').replaceChildren();visibleLibrary.forEach(r=>{const d=document.createElement('details');d.className='knowledge';const title=document.createElement('summary');title.textContent=r[2]+' · '+r[1];d.append(title);[['定義',3],['英文關鍵字',4],['公式',5],['符號說明',6],['逐步範例',7],['實際應用',8],['考試陷阱',9]].forEach(([label,i])=>{const p=document.createElement('p');if(i===5)p.className='formula';const b=document.createElement('strong');b.textContent=label+'：';p.append(b,document.createTextNode(r[i]));d.append(p)});const b=document.createElement('button');b.className='secondary';b.textContent='前往 Level '+libraryLevels[Number(r[0])]+' 自由練習';b.onclick=()=>{if(!$('quizBody').hidden&&!finished&&!confirm('離開目前測驗並開始新練習？'))return;showPage('quiz');start(libraryLevels[Number(r[0])],true)};d.append(b);$('libCards').append(d)});flashIndex=0;flashBack=false;renderFlash()}
+function renderFlash(){const r=visibleLibrary[flashIndex];$('flashCount').textContent=r?`${flashIndex+1} / ${visibleLibrary.length} · 點擊翻面`:'沒有符合的單字';$('flashCard').textContent=r?(flashBack?r[2]+'\n'+r[3]:r[1]):'請調整搜尋條件';$('flashCard').disabled=!r;$('flashPrev').disabled=$('flashNext').disabled=!r;}
+$('libSearch').addEventListener('input',renderLibrary);$('libFilter').addEventListener('change',renderLibrary);$('flashCard').onclick=()=>{flashBack=!flashBack;renderFlash()};function moveFlash(n){if(!visibleLibrary.length)return;flashIndex=(flashIndex+n+visibleLibrary.length)%visibleLibrary.length;flashBack=false;renderFlash()};$('flashPrev').onclick=()=>moveFlash(-1);$('flashNext').onclick=()=>moveFlash(1);renderLibrary();
+</script><script>
+// 統計實驗室：獨立模組，避免影響原有測驗與知識庫。
+(()=>{
+const el=id=>document.getElementById(id), fmt=x=>x===null?'不適用':Number(x.toPrecision(8)).toString();
+const examples=[['成績',[65,72,80,80,88,95],'分',false],['午餐價格',[65,75,80,80,95,110],'元',true],['每日支出',[120,150,90,200,130,180,100],'元',true],['極端值',[10,12,14,16,100],'單位',true]];
+let plots=[], extremeChart, compareChart;
+// 嚴格驗證數字，允許小數與科學記號；限制資料量及數值大小以避免溢位。
+function parse(raw){if(!raw.trim())throw Error('請輸入資料。');const tokens=raw.trim().replace(/\r\n/g,'\n').split(/[,，\n]/).map(t=>t.trim());if(tokens.length>5000)throw Error('最多 5000 筆資料。');if(tokens.some(t=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(t)||!Number.isFinite(Number(t))||Math.abs(Number(t))>1e100))throw Error('含空白欄位、非數字或超出範圍的數值；請貼上純數字單欄資料。');return tokens.map(Number);}
+function stats(a,pop=false,ratio=false){const n=a.length,b=[...a].sort((x,y)=>x-y),sum=a.reduce((x,y)=>x+y,0),mean=sum/n;const q=p=>{const h=(n-1)*p,i=Math.floor(h);return b[i]+(h-i)*(b[Math.min(i+1,n-1)]-b[i]);};const med=q(.5),q1=q(.25),q3=q(.75),iqr=q3-q1,ss=a.reduce((t,x)=>t+(x-mean)**2,0),v=pop?ss/n:n>1?ss/(n-1):null,sd=v===null?null:Math.sqrt(v),counts=new Map();a.forEach(x=>counts.set(x,(counts.get(x)||0)+1));const maxCount=Math.max(...counts.values()),modes=maxCount===1?[]:[...counts].filter(x=>x[1]===maxCount).map(x=>x[0]).sort((x,y)=>x-y),lo=q1-1.5*iqr,hi=q3+1.5*iqr,inside=b.filter(x=>x>=lo&&x<=hi),out=b.filter(x=>x<lo||x>hi);return {n,b,sum,mean,med,q1,q3,iqr,ss,v,sd,modes,maxCount,min:b[0],max:b[n-1],range:b[n-1]-b[0],cv:ratio&&b[0]>=0&&mean>0&&sd!==null?sd/mean*100:null,lo,hi,wl:inside[0],wh:inside[inside.length-1],out};}
+function node(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;}
+function chart(canvas,type,labels,data,title,unit,xTitle,yTitle,extra={}){return new Chart(canvas,{type,data:{labels,datasets:[{label:title,data,backgroundColor:'#a99bdc',borderColor:'#6552a5',borderWidth:1,...extra}]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:title},legend:{display:false}},scales:{x:{title:{display:true,text:xTitle}},y:{beginAtZero:type==='bar',title:{display:true,text:yTitle||unit}}}}});}
+function clearPlots(){plots.forEach(c=>c.destroy());plots=[];el('labCharts').replaceChildren();}
+function canvasFor(){const d=document.createElement('div');d.className='lab-plot';el('labCharts').append(d);return d.appendChild(document.createElement('canvas'));}
+// 自訂 Chart.js 繪圖外掛：使用實際四分位數、鬚端與離群值。
+function boxplot(s,unit){const plugin={id:'statquestBox',afterDatasetsDraw(c){const {ctx,scales:{x,y}}=c,px=x.getPixelForValue(0),w=55,Y=v=>y.getPixelForValue(v);ctx.save();ctx.strokeStyle='#6552a5';ctx.fillStyle='#e8e1fa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,Y(s.wl));ctx.lineTo(px,Y(s.wh));ctx.stroke();ctx.fillRect(px-w/2,Y(s.q3),w,Y(s.q1)-Y(s.q3));ctx.strokeRect(px-w/2,Y(s.q3),w,Y(s.q1)-Y(s.q3));for(const v of [s.wl,s.wh,s.med]){ctx.beginPath();ctx.moveTo(px-w/2,Y(v));ctx.lineTo(px+w/2,Y(v));ctx.stroke();}ctx.fillStyle='#b94b59';s.out.forEach(v=>{ctx.beginPath();ctx.arc(px,Y(v),4,0,Math.PI*2);ctx.fill();});ctx.restore();}};return new Chart(canvasFor(),{type:'scatter',data:{datasets:[{data:[{x:0,y:s.min},{x:0,y:s.max}],pointRadius:0}]},plugins:[plugin],options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'盒鬚圖（紅點：潛在離群值）'},tooltip:{enabled:false}},scales:{x:{min:-1,max:1,ticks:{display:false},title:{display:true,text:'資料組'}},y:{title:{display:true,text:unit}}}}});}
+function render(){clearPlots();let a;try{a=parse(el('labData').value);}catch(e){el('labError').textContent=e.message;el('labOutput').hidden=true;return;}el('labError').textContent='';el('labOutput').hidden=false;const pop=el('labMode').value==='population',s=stats(a,pop,el('labRatio').checked),unit=el('labUnit').value.trim()||'單位',m=pop?'μ':'x̄',n=pop?'N':'n',v=pop?'σ²':'s²',sd=pop?'σ':'s',den=pop?s.n:s.n-1,show=x=>fmt(x),list=a.slice(0,12).map(show).join(' + ')+(a.length>12?' + …':''),sq=a.slice(0,8).map(x=>`(${show(x)} − ${show(s.mean)})²`).join(' + ')+(a.length>8?' + …':''),mode=s.modes.length?s.modes.map(show).join('、'):'無眾數（各值僅出現一次）';
+const quant=(p)=>{const h=(s.n-1)*p,i=Math.floor(h),f=h-i;return `h = 1 + (${s.n}−1)×${p} = ${show(h+1)}；${show(s.b[i])} + ${show(f)} × (${show(s.b[Math.min(i+1,s.n-1)])} − ${show(s.b[i])})`;};
+const rows=[['資料個數 Sample Size',s.n,`${n} = 觀察值個數`,`共 ${s.n} 筆`,'資料規模'],['平均數 Mean',s.mean,`${m} = Σxᵢ / ${n}`,`(${list}) / ${s.n} = ${show(s.sum)} / ${s.n}`,'集中位置，容易受極端值影響'],['中位數 Median',s.med,'排序後中央位置（偶數取兩中央值平均）',quant(.5),'中央位置，較不受極端值影響'],['眾數 Mode',mode,'出現次數最多的值',`最高次數 ${s.maxCount}；${mode}`,'最常見觀察值'],['最小值 Minimum',s.min,'min(xᵢ)',`排序首值 ${show(s.min)}`,'最低觀察值'],['最大值 Maximum',s.max,'max(xᵢ)',`排序末值 ${show(s.max)}`,'最高觀察值'],['全距 Range',s.range,'max − min',`${show(s.max)} − ${show(s.min)}`,'全部資料跨度'],['第一四分位數 Q1',s.q1,'R-7：p = 0.25',quant(.25),'下四分位位置'],['第三四分位數 Q3',s.q3,'R-7：p = 0.75',quant(.75),'上四分位位置'],['四分位距 IQR',s.iqr,'Q3 − Q1',`${show(s.q3)} − ${show(s.q1)}`,'中間一半資料的跨度'],['變異數 Variance',s.v,`${v} = Σ(xᵢ − ${m})² / ${pop?'N':'(n−1)'}`,s.v===null?'樣本不足':`[${sq}] / ${den} = ${show(s.ss)} / ${den}`,'平方單位的離散程度'],['標準差 Standard Deviation',s.sd,`${sd} = √${v}`,s.sd===null?'樣本不足':`√${show(s.v)}`,'與原資料同單位的離散程度'],['變異係數 CV',s.cv===null?null:show(s.cv)+'%',`CV = ${sd} / ${m} × 100%`,s.cv===null?'需確認比例尺度、非負資料、正平均數及有效標準差':`${show(s.sd)} / ${show(s.mean)} × 100%`,'相對離散程度']];
+el('labStats').replaceChildren();el('labSteps').replaceChildren();node('p',`符號：xᵢ 為第 i 筆觀察值；${n} 為資料個數；${m} 為平均數；${v} 為變異數；${sd} 為標準差；Σ 為加總。計算使用未四捨五入數值，長資料僅展示部分代入項。`,el('labSteps'));for(const [name,value,formula,step,meaning] of rows){const d=node('div','',el('labStats'));d.className='lab-stat';node('small',name,d);node('h3',typeof value==='string'?value:show(value),d);const detail=node('details','',el('labSteps'));node('summary',name,detail);node('p',formula,detail);node('p',step+' → '+(typeof value==='string'?value:show(value)),detail);node('p',meaning,detail);}
+el('labAnalysis').textContent=`共 ${s.n} 筆，平均數 ${show(s.mean)}、中位數 ${show(s.med)}，全距 ${show(s.range)}，標準差 ${show(s.sd)}。依 1.5 IQR 規則有 ${s.out.length} 筆潛在離群值${s.out.length?'（'+s.out.slice(0,20).map(show).join('、')+'）':''}；離群值不一定是錯誤。平均數與中位數的差異不足以判定分布形狀，應配合直方圖與盒鬚圖觀察。`;
+if(typeof Chart==='undefined'){el('labChartNotice').textContent='Chart.js 尚未載入，請連線後重新整理；統計計算仍可使用。';return;}el('labChartNotice').textContent='';const labels=a.map((_,i)=>String(i+1));plots.push(chart(canvasFor(),'bar',labels,a,'各筆資料長條圖',unit,'觀察序號',unit));const k=s.range===0?1:Math.ceil(Math.sqrt(s.n)),width=s.range===0?Math.max(1,Math.abs(s.min)*.01):s.range/k,start=s.range===0?s.min-width/2:s.min,bins=Array(k).fill(0);a.forEach(x=>bins[Math.max(0,Math.min(k-1,Math.floor((x-start)/width)))]++);const bl=bins.map((_,i)=>`[${show(start+i*width)}, ${show(start+(i+1)*width)}${i===k-1?']':')'}`);plots.push(chart(canvasFor(),'bar',bl,bins,'等寬直方圖',unit,`數值區間（${unit}）`,'次數（筆）',{barPercentage:1,categoryPercentage:1}));plots.push(boxplot(s,unit));if(el('labTime').checked)plots.push(chart(canvasFor(),'line',labels,a,'時間順序折線圖',unit,'時間序號',unit));}
+function load(a,unit,ratio,time=false){el('labData').value=a.join(', ');el('labUnit').value=unit;el('labRatio').checked=ratio;el('labTime').checked=time;el('labSource').textContent='教學用模擬資料（非實際調查）';render();}
+examples.forEach(([name,a,u,r],i)=>{const b=node('button',name+' 範例',el('labExamples'));b.className='secondary';b.onclick=()=>load(a,u,r,i===2);});el('labData').addEventListener('input',()=>{el('labSource').textContent='使用者輸入／修改資料';render();});['labMode','labUnit','labRatio','labTime'].forEach(id=>el(id).addEventListener('input',render));el('labCalc').onclick=render;el('labClear').onclick=()=>{el('labData').value='';el('labSource').textContent='';render();};
+const A=[8,9,10,11,12],B=[2,6,10,14,18],ext=()=>[10,12,14,16,Number(el('labExtreme').value)];function experiments(){const a=ext(),s=stats(a),sa=stats(A),sb=stats(B);el('labExtremeValue').textContent=a[4];el('labExtremeStats').textContent=`平均數 ${fmt(s.mean)}；中位數 ${fmt(s.med)}；樣本標準差 ${fmt(s.sd)}。`;el('labCompareStats').textContent=`A 平均數 ${fmt(sa.mean)}、樣本標準差 ${fmt(sa.sd)}；B 平均數 ${fmt(sb.mean)}、樣本標準差 ${fmt(sb.sd)}。平均數相同，B 的離散程度較大。`;if(typeof Chart==='undefined')return;if(extremeChart)extremeChart.destroy();extremeChart=chart(el('labExtremeChart'),'bar',['1','2','3','4','5'],a,'極端值實驗','單位','觀察序號','數值（單位）');if(!compareChart)compareChart=new Chart(el('labCompareChart'),{type:'bar',data:{labels:['1','2','3','4','5'],datasets:[{label:'A',data:A,backgroundColor:'#6552a5'},{label:'B',data:B,backgroundColor:'#a99bdc'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'相同平均數，不同離散程度'}},scales:{x:{title:{display:true,text:'觀察序號'}},y:{beginAtZero:true,title:{display:true,text:'數值（單位）'}}}}});}el('labExtreme').oninput=experiments;el('labUseExtreme').onclick=()=>load(ext(),'單位',true);el('labUseA').onclick=()=>load(A,'單位',true);el('labUseB').onclick=()=>load(B,'單位',true);experiments();
+})();
+
+// V5：題目單元與題型以原題庫順序標註，洗牌時保留標籤。
+const dashUnits=['基礎統計觀念','資料整理與統計圖表','集中趨勢','離散程度','機率','相關性','未分類'];
+const dashTypes=['英文名詞','基礎觀念','公式辨識','數值計算','圖表判讀','情境應用','未分類'];
+const unitMap=[[0,0,0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,3,1,1],[2,2,2,3,3,3,3,3,3,2],[4,4,4,4,4,4,4,4,4,4],[2,2,1,3,2,1,4,3,0,1]];
+const typeMap=[[0,1,1,1,1,0,1,1,1,0],[1,4,4,1,3,4,4,4,1,4],[3,3,3,3,3,3,3,3,3,1],[3,3,3,3,1,3,3,2,3,5],[4,5,5,5,3,3,5,3,5,4]];
+const tags=new Map();bank.forEach((qs,l)=>qs.forEach((q,i)=>{q.unit=dashUnits[unitMap[l][i]];q.kind=dashTypes[typeMap[l][i]];tags.set(q.en,q)}));
+// 舊紀錄只補可辨認的分類，不捏造缺失的答案或時間。
+function enrich(r){return {...r,wrong:r.total-r.correct,score:r.correct/r.total*100,accuracy:r.correct/r.total*100,answers:(Array.isArray(r.answers)?r.answers:[]).filter(a=>a&&typeof a==='object').map(a=>({...a,unit:a.unit||tags.get(a.question)?.unit||'未分類',kind:a.kind||tags.get(a.question)?.kind||'未分類'}))}}
+let demo=load('statquest-demo-v5',[]);if(!Array.isArray(demo))demo=[];demo=demo.filter(r=>r&&Number.isInteger(r.total)&&r.total>0&&Number.isInteger(r.correct)&&r.correct>=0&&r.correct<=r.total);
+let dashCharts=[];
+function persistHistory(){try{localStorage.setItem('statquest-v2',JSON.stringify(history));$('dashStorage').textContent=''}catch(e){$('dashStorage').textContent='瀏覽器儲存失敗：本次紀錄僅保留於目前頁面。'}}
+function dashStats(rows){const rs=rows.map(enrich).sort((a,b)=>new Date(a.date)-new Date(b.date)),all=rs.flatMap(r=>r.answers),total=rs.reduce((s,r)=>s+r.total,0),correct=rs.reduce((s,r)=>s+r.correct,0),scores=rs.map(r=>r.score),mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,avg=mean(scores),sorted=[...scores].sort((a,b)=>a-b),n=scores.length,median=n?(sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2:null,sd=n>1?Math.sqrt(scores.reduce((s,x)=>s+(x-avg)**2,0)/(n-1)):null,times=all.filter(a=>Number.isFinite(a.seconds)&&a.seconds>=0).map(a=>a.seconds),units=dashUnits.map(name=>{const a=all.filter(x=>x.unit===name&&typeof x.correct==='boolean'),t=a.filter(x=>Number.isFinite(x.seconds)&&x.seconds>=0);return {name,n:a.length,rate:a.length?a.filter(x=>x.correct).length/a.length*100:null,time:mean(t.map(x=>x.seconds)),tn:t.length}}),types=dashTypes.map(name=>({name,n:all.filter(a=>a.kind===name&&a.correct===false).length})),bins=Array(5).fill(0);scores.forEach(s=>bins[Math.min(4,Math.floor(s/20))]++);return {rs,all,total,correct,scores,avg,median,sd,times,meanTime:mean(times),units,types,bins};}
+const df=(x,u='')=>x===null||x===undefined?'不適用':Number(x.toFixed(2))+u;
+function dashText(parent,tag,t){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}
+function dashPlot(title,type,labels,values,unit,counts,analysis,max){const card=document.createElement('div');card.className='card';$('dashPlots').append(card);dashText(card,'h3',title);const valid=values.some(v=>v!==null)&&(type!=='pie'||values.some(v=>v>0));if(valid&&typeof Chart!=='undefined'){const wrap=document.createElement('div');wrap.className='lab-plot';card.append(wrap);const canvas=document.createElement('canvas');wrap.append(canvas);const pie=type==='pie';dashCharts.push(new Chart(canvas,{type,data:{labels,datasets:[{label:unit,data:values,backgroundColor:pie?['#6552a5','#a99bdc','#e6b6a6','#72a89c','#e4c46b','#8296b7','#999']: '#a99bdc',borderColor:'#6552a5',borderWidth:1, ...(title.includes('直方圖')?{barPercentage:1,categoryPercentage:1}:{})}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:pie,position:'bottom'},title:{display:true,text:title},tooltip:{callbacks:{label:c=>`${df(c.raw,unit)}；n=${counts[c.dataIndex]}`}}},...(pie?{}:{scales:{x:{title:{display:true,text:title.includes('歷次')?'測驗時間':title.includes('直方圖')?'成績區間（分）':'統計單元'}},y:{beginAtZero:true,...(max?{max}:{}),title:{display:true,text:unit}}}})}}));}else dashText(card,'p',valid?'Chart.js 未載入，以下仍提供實際數值。':'尚無可繪製的資料。');renderTable(card,[['類別／時間','實際數值','樣本數 n'],...labels.map((l,i)=>[l,values[i]===null?'尚未測驗／無時間紀錄':df(values[i],unit),counts[i]])]);dashText(card,'p',analysis);}
+function renderDashboard(){dashCharts.forEach(c=>c.destroy());dashCharts=[];const simulated=$('dashMode').value==='demo',d=dashStats(simulated?demo:history);$('dashSource').textContent=simulated?'教學用模擬紀錄（不計入真實進度）':'真實答題紀錄（含自由練習）';$('dashMetrics').replaceChildren();$('dashPlots').replaceChildren();$('dashAdvice').replaceChildren();$('dashRecords').replaceChildren();const n=d.rs.length;for(const [label,value] of [['累積測驗次數',n],['累積答題數',d.total],['整體正確率',df(d.total?d.correct/d.total*100:null,'%')],['平均成績',df(d.avg,' 分')],['中位數',df(d.median,' 分')],['最高分',df(n?Math.max(...d.scores):null,' 分')],['最低分',df(n?Math.min(...d.scores):null,' 分')],['成績樣本標準差',df(d.sd,' 分')],['平均答題時間',df(d.meanTime,' 秒')]]){const c=document.createElement('div');c.className='lab-stat';dashText(c,'div',label);dashText(c,'h3',String(value));$('dashMetrics').append(c)}$('dashCoverage').textContent=`已知題目明細 ${d.all.length}/${d.total} 題；有效計時 ${d.times.length} 題。舊版缺失明細不納入單元或題型分析。`;if(!n){dashText($('dashPlots'),'p','尚無測驗紀錄，請完成測驗或切換至模擬資料。');return;}const tested=d.units.filter(u=>u.rate!==null),timed=d.units.filter(u=>u.time!==null),ext=(a,k,fn)=>a.length?a.filter(x=>x[k]===fn(...a.map(y=>y[k]))).map(x=>x.name).join('、'):'無資料';const ul=d.units.map(u=>u.name);dashPlot('各統計單元正確率','bar',ul,d.units.map(u=>u.rate),'%',d.units.map(u=>u.n),`最高：${ext(tested,'rate',Math.max)}；最低：${ext(tested,'rate',Math.min)}。請同時參考答題數。`,100);dashPlot('歷次測驗成績','line',d.rs.map(r=>new Date(r.date).toLocaleString('zh-TW')),d.scores,'分',d.rs.map(r=>r.total),n>1?`首末成績差 ${df(d.scores.at(-1)-d.scores[0],' 分')}；不代表學習成效必然改善或下降。`:'只有一次測驗，無法判斷趨勢。',100);const wrong=d.types.reduce((s,t)=>s+t.n,0);dashPlot('各題型錯題比例','pie',d.types.map(t=>t.name),d.types.map(t=>wrong?t.n/wrong*100:0),'%',d.types.map(t=>t.n),wrong?`錯題最多：${ext(d.types,'n',Math.max)}；共 ${wrong} 題已知錯題。錯題數亦受出題頻率影響。`:'無已知錯題，無法計算比例。');dashPlot('成績次數分布直方圖','bar',['0–<20','20–<40','40–<60','60–<80','80–100'],d.bins,'次',d.bins,`共 ${n} 次測驗；樣本標準差 ${df(d.sd,' 分')}。標準差越大表示本批成績波動越大。`);dashPlot('各統計單元平均答題時間','bar',ul,d.units.map(u=>u.time),'秒',d.units.map(u=>u.tn),`平均用時最長：${ext(timed,'time',Math.max)}。用時長不一定表示不熟悉。`);renderTable($('dashAdvice'),[['單元','正確率','答題數','建議'],...d.units.map(u=>[u.name,u.rate===null?'尚未測驗':df(u.rate,'%'),u.n,u.rate===null?'先進行練習':u.rate>=90?'已熟悉，可挑戰進階題目':u.rate>=80?'表現良好，維持練習':u.rate>=60?'建議加強複習':'優先複習此單元'])]);d.rs.slice().reverse().forEach(r=>{const e=document.createElement('details');e.className='knowledge';$('dashRecords').append(e);dashText(e,'summary',`${new Date(r.date).toLocaleString('zh-TW')}｜Level ${r.level??'未知'}｜${df(r.score,' 分')}｜${r.practice?'自由練習':'正式挑戰'}`);renderTable(e,[['題目','單元／題型','你的答案','正確答案','結果','秒'],...r.answers.map(a=>[a.question??'未記錄',`${a.unit}／${a.kind}`,a.chosen??'未記錄',a.correctAnswer??'未記錄',a.correct===true?'答對':a.correct===false?'答錯':'未記錄',a.seconds??'未記錄'])]);});}
+$('dashMode').onchange=renderDashboard;
+$('dashDemo').onclick=()=>{demo=Array.from({length:12},(_,i)=>{const level=i%5+1,qs=bank[level-1].slice(0,5),answers=qs.map((q,j)=>{const correct=(i+j)%5!==0&&(i+j)%7!==0;return {question:q.en,unit:q.unit,kind:q.kind,correct,seconds:8+(i*3+j*7)%35,chosen:q.options[correct?q.answer:(q.answer+1)%4],correctAnswer:q.options[q.answer]}});return enrich({date:new Date(Date.UTC(2026,0,i+1,8)).toISOString(),level,practice:true,total:5,correct:answers.filter(a=>a.correct).length,answers})});try{localStorage.setItem('statquest-demo-v5',JSON.stringify(demo))}catch(e){$('dashStorage').textContent='模擬資料無法永久儲存。'}$('dashMode').value='demo';renderDashboard()};
+$('dashClear').onclick=()=>{const sim=$('dashMode').value==='demo';if(!confirm(sim?'清除模擬紀錄？':'清除真實紀錄及關卡解鎖進度？此操作無法復原。'))return;if(sim){demo=[];try{localStorage.removeItem('statquest-demo-v5')}catch(e){$('dashStorage').textContent='清除儲存失敗。'}}else{history=[];unlocked=1;mistakes={};saveMistakes();try{localStorage.removeItem('statquest-v1')}catch(e){}persistHistory();menu();updateHome()}renderDashboard()};
+$('dashExport').onclick=()=>{const sim=$('dashMode').value==='demo',rows=(sim?demo:history).map(enrich),csv=[['資料來源','日期','關卡','模式','總題數','答對','答錯','總分','正確率%','題目','單元','題型','使用者答案','正確答案','答對否','秒']];rows.forEach(r=>(r.answers.length?r.answers:[{}]).forEach(a=>csv.push([sim?'模擬':'真實',r.date,r.level,r.practice?'自由練習':'正式挑戰',r.total,r.correct,r.wrong,r.score,r.accuracy,a.question,a.unit,a.kind,a.chosen,a.correctAnswer,a.correct,a.seconds])));const escape=v=>{let s=String(v??'');if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const url=URL.createObjectURL(new Blob(['\ufeff'+csv.map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=sim?'statquest-demo.csv':'statquest-real.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+
+// V6：錯題以原始英文題目為穩定識別鍵；舊紀錄僅在首次遷移時匯入。
+let mistakes=load('statquest-mistakes-v6',null);if(!mistakes||typeof mistakes!=='object'||Array.isArray(mistakes)){mistakes={};for(const r of history)for(const a of (Array.isArray(r.answers)?r.answers:[])){if(a&&a.correct===false&&tags.has(a.question)){const q=tags.get(a.question),old=mistakes[q.en];mistakes[q.en]={count:(old?.count||0)+1,chosen:a.chosen??'未記錄',mastered:false};}}saveMistakes();}
+function saveMistakes(){try{localStorage.setItem('statquest-mistakes-v6',JSON.stringify(mistakes));}catch(e){$('mistakeNotice').textContent='儲存失敗，本次資料僅保留於頁面。';}}
+function recordMistake(q,chosen){const old=mistakes[q.en];mistakes[q.en]={count:(old?.count||0)+1,chosen,mastered:false};saveMistakes();}
+function mistakeEntries(){return Object.entries(mistakes).filter(([k,v])=>tags.has(k)&&v&&typeof v==='object'&&($('mistakeFilter').value==='全部'||tags.get(k).unit===$('mistakeFilter').value));}
+for(const u of ['全部',...dashUnits]){const o=document.createElement('option');o.value=o.textContent=u;$('mistakeFilter').append(o);}
+let reviewQueue=[],reviewPos=0;
+function renderMistakes(){const root=$('mistakeList');root.replaceChildren();const entries=mistakeEntries();$('mistakePractice').disabled=!entries.some(([,v])=>!v.mastered);if(!entries.length)dashText(root,'p','目前沒有符合條件的錯題。');for(const [k,v] of entries){const q=tags.get(k),d=document.createElement('details');d.className='knowledge';root.append(d);dashText(d,'summary',`${q.unit}｜答錯 ${v.count} 次｜${v.mastered?'已掌握':'待複習'}｜${q.en}`);dashText(d,'p',q.zh);renderTable(d,q.table);dashText(d,'p','上次錯誤答案：'+v.chosen);dashText(d,'p','正確答案：'+q.options[q.answer]);dashText(d,'p',q.explain);const b=dashText(d,'button',v.mastered?'取消已掌握':'標示已掌握');b.className='secondary';b.onclick=()=>{v.mastered=!v.mastered;saveMistakes();renderMistakes();};}}
+$('mistakeFilter').onchange=renderMistakes;$('mistakePractice').onclick=()=>{reviewQueue=shuffle(mistakeEntries().filter(([,v])=>!v.mastered).map(([k])=>k));reviewPos=0;renderReviewQuiz();};
+function renderReviewQuiz(){const root=$('mistakeList');root.replaceChildren();if(reviewPos>=reviewQueue.length){renderMistakes();$('mistakeNotice').textContent='錯題練習完成。';return;}const q=tags.get(reviewQueue[reviewPos]);dashText(root,'h3',`錯題 ${reviewPos+1}/${reviewQueue.length}：${q.en}`);dashText(root,'p',q.zh);renderTable(root,q.table);let locked=false;const buttons=shuffle(q.options.map((t,i)=>({t,ok:i===q.answer}))).map(o=>{const b=dashText(root,'button',o.t);b.className='option';b.onclick=()=>{if(locked)return;locked=true;buttons.forEach(x=>x.disabled=true);if(!o.ok)recordMistake(q,o.t);dashText(root,'p',(o.ok?'答對！':'答錯。')+' 正確答案：'+q.options[q.answer]+'。'+q.explain);const next=dashText(root,'button','下一題／完成');next.className='primary';next.onclick=()=>{reviewPos++;renderReviewQuiz();};};return b;});}
+function renderAchievements(){const passed=l=>history.some(r=>r.level===l&&!r.practice&&r.correct/r.total>=.8);renderTable($('bestScores'),[['關卡','正式挑戰最高分','完成狀態'],...names.map((n,i)=>{const rs=history.filter(r=>r.level===i+1&&!r.practice);return [n,rs.length?Math.max(...rs.map(r=>r.correct/r.total*100))+' 分':'尚未挑戰',passed(i+1)?'已完成':'未完成'];})]);$('achievements').replaceChildren();for(const [name,ok] of [['首次完成測驗',history.length>0],['滿分挑戰',history.some(r=>!r.practice&&r.correct===r.total)],['全關卡完成',names.every((_,i)=>passed(i+1))]])dashText($('achievements'),'p',`${ok?'✓ 已解鎖':'○ 未解鎖'}｜${name}`);}
+const oldUpdateHome=updateHome;updateHome=function(){oldUpdateHome();renderAchievements();};
+function applyTheme(t){document.documentElement.dataset.theme=t;$('themeToggle').textContent=t==='dark'?'淺色模式':'深色模式';if(typeof Chart!=='undefined'){Chart.defaults.color=t==='dark'?'#e8e9f5':'#657086';for(const c of Object.values(Chart.instances))c.update();}try{localStorage.setItem('statquest-theme-v6',JSON.stringify(t));}catch(e){}}
+$('themeToggle').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme(load('statquest-theme-v6','light')==='dark'?'dark':'light');updateHome();
+function dependencyStatus(){const e=$('dependencyStatus');e.textContent='函式庫狀態：Chart.js '+(typeof Chart==='undefined'?'未載入':'已載入 '+Chart.version)+'；MathJax '+(window.MathJax?.typesetPromise?'已載入':'尚未載入（可閱讀純文字公式）');}window.addEventListener('load',dependencyStatus);
+</script></body></html>
